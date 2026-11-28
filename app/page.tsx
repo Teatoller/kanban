@@ -1,14 +1,14 @@
+import { useState } from "react";
 import Column from "./components/Column";
 import { initialColumns, initialTasks } from "./lib/placeholder-data";
 
 export default function Home() {
+  const [tasks, setTasks] = useState(initialTasks);
 
   const columnsWithTasks = initialColumns.map((column) => ({
     ...column,
-    tasks: initialTasks.filter((task) => task.columnId === column.id),
+    tasks: tasks.filter((task) => task.columnId === column.id),
   }));
-
-
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center">
