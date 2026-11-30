@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react";
 import Column from "./components/Column";
 import { initialColumns, initialTasks } from "./lib/placeholder-data";
