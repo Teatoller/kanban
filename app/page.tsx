@@ -1,9 +1,25 @@
+"use client"
 import { useState } from "react";
 import Column from "./components/Column";
 import { initialColumns, initialTasks } from "./lib/placeholder-data";
+import { Task } from "./lib/types";
 
 export default function Home() {
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+
+  const handleAddTask = (columnId: string, taskTitle: string) => {
+    const newTask = {
+      id: `task-${tasks.length + 1}`,
+      title: taskTitle,
+      columnId,
+      position: tasks.filter((task) => task.columnId === columnId).length,
+      assigneeId: null,
+      description: "",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    setTasks([...tasks, newTask]);
+  }
 
   const columnsWithTasks = initialColumns.map((column) => ({
     ...column,
@@ -26,7 +42,7 @@ export default function Home() {
       <main className="flex flex-col flex-1 w-full">
         <div className="flex gap-4 overflow-x-auto p-6">
           {columnsWithTasks.map((column) => (
-            <Column key={column.id} column={column} tasks={column.tasks} />
+            <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} />
           ))}
         </div>
       </main>
