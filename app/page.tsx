@@ -8,11 +8,11 @@ import { Task } from "./lib/types";
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
 
-  const handleAddTask = (columnId: string) => {
+  const handleAddTask = (columnId: string, title: string, taskDescription: string) => {
     const newTask: Task = {
       id: `task-${tasks.length + 1}`,
-      title: `New Task ${tasks.length + 1}`,
-      description: "Description for the new task",
+      title: title.trim(),
+      description: taskDescription.trim(),
       columnId,
       position: tasks.filter((task) => task.columnId === columnId).length + 1,
       assigneeId: null,
@@ -30,9 +30,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center">
-      <head>
-        <title>Kanban Board</title>
-      </head>
       <header className="flex items-center justify-between w-full p-6 bg-zinc-200 dark:bg-zinc-900">
         <h1 className="text-2xl font-bold">My Kanban Board</h1>
         <input
