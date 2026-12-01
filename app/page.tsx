@@ -23,8 +23,14 @@ export default function Home() {
     setTasks([...tasks, newTask]);
   };
 
+// Notice the .filter() inside columnsWithTasks.
+// Every time tasks changes, React re-renders the page and runs that .filter() for every column. For 6 tasks, it's instant. For 10,000 tasks, it would freeze the browser.
+
+// In React, this is the exact scenario where you would wrap columnsWithTasks in useMemo (your old friend from the search snippet) to cache the result.
+
   const columnsWithTasks = initialColumns.map((column) => ({
     ...column,
+    // TODO add useMemo here to cache the result of the filter for performance optimization
     tasks: tasks.filter((task) => task.columnId === column.id),
   }));
 
