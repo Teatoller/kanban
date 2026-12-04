@@ -1,6 +1,7 @@
 // db/schema.ts
 
 import { pgTable, uuid, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { defineRelations } from "drizzle-orm";
 
 // 1. Users Table
 export const users = pgTable("users", {
@@ -39,3 +40,45 @@ export const tasks = pgTable("tasks", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// Define all relations in one place
+export const relations = defineRelations(
+  { users, boards, columns, tasks }, // Pass your tables
+  (r) => ({
+    // 1. User Relationships
+    users: {
+      boards: r.many.boards(), // A user can own many boards
+      tasks: r.many.tasks(),   // A user can be assigned many tasks
+    },
+
+    // 2. Board Relationships
+    boards: {
+      owner: r.one.users({
+        from: r.boards.ownerId,
+        to: r.users.id,
+      }),
+      columns: r.many.columns(), // A board has many columns
+    },
+
+    // 3. Column Relationships
+    columns: {
+      board: r.one.boards({
+        from: r.columns.boardId,
+        to: r.boards.id,
+      }),
+      tasks: r.many.tasks(), // A column has many tasks
+    },
+
+    // 4. Task Relationships
+    tasks: {
+      column: r.one.columns({
+        from: r.tasks.columnId,
+        to: r.columns.id,
+      }),
+      assignee: r.one.users({
+        from: r.tasks.assigneeId,
+        to: r.users.id,
+      }),
+    },
+  })
+);
