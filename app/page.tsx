@@ -1,56 +1,46 @@
-"use client"
-
-import { useState } from "react";
-import Column from "./components/Column";
-import { initialColumns, initialTasks } from "./lib/placeholder-data";
-import { Task } from "./lib/types";
+import { Suspense } from "react";
+import db from "../db";
+import BoardClient from "./components/BoardClient";
 
 export default function Home() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  // No await here, so the page shell can prerender
+  return (
+    <Suspense fallback={<div>Loading board...</div>}>
+      <Board />
+    </Suspense>
+  );
+}
 
-  const handleAddTask = (columnId: string, title: string, taskDescription: string) => {
-    const newTask: Task = {
-      id: `task-${tasks.length + 1}`,
-      title: title.trim(),
-      description: taskDescription.trim(),
-      columnId,
-      position: tasks.filter((task) => task.columnId === columnId).length + 1,
-      assigneeId: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+async function Board() {
+  const board = await db.query.boards.findFirst({
+    where: {
+      title: "My Kanban Board",
+    },
+    with: {
+      columns: {
+        with: {
+          tasks: true,
+        },
+      },
+    },
+  });
 
-    setTasks([...tasks, newTask]);
+  if (!board) {
+    return <div>No board found.</div>;
+  }
+
+  const serializedBoard = {
+    ...board,
+    createdAt: board.createdAt.toISOString(),
+    columns: board.columns.map((col) => ({
+      ...col,
+      tasks: col.tasks.map((task) => ({
+        ...task,
+        createdAt: task.createdAt.toISOString(),
+        updatedAt: task.updatedAt.toISOString(),
+      })),
+    })),
   };
 
-// Notice the .filter() inside columnsWithTasks.
-// Every time tasks changes, React re-renders the page and runs that .filter() for every column. For 6 tasks, it's instant. For 10,000 tasks, it would freeze the browser.
-
-// In React, this is the exact scenario where you would wrap columnsWithTasks in useMemo (your old friend from the search snippet) to cache the result.
-
-  const columnsWithTasks = initialColumns.map((column) => ({
-    ...column,
-    // TODO add useMemo here to cache the result of the filter for performance optimization
-    tasks: tasks.filter((task) => task.columnId === column.id),
-  }));
-
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center">
-      <header className="flex items-center justify-between w-full p-6 bg-zinc-200 dark:bg-zinc-900">
-        <h1 className="text-2xl font-bold">My Kanban Board</h1>
-        <input
-          type="text"
-          placeholder="Search tasks..."
-          className="px-4 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-        />
-      </header>
-      <main className="flex flex-col flex-1 w-full">
-        <div className="flex gap-4 overflow-x-auto p-6">
-          {columnsWithTasks.map((column) => (
-            <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} />
-          ))}
-        </div>
-      </main>
-    </div>
-  );
+  return <BoardClient board={serializedBoard} />;
 }
