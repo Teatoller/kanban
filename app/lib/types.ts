@@ -14,13 +14,13 @@ export type Task = {
 export type Column = {
     id: string;
     boardId: string;
-    name: string;
+    title: string;
     position: number;
 }
 
 export type User = {
     id: string;
-    name: string;
+    username: string;
     email: string;
     createdAt: string;
     updatedAt: string;
@@ -28,7 +28,20 @@ export type User = {
 
 export type Board = {
     id: string;
-    name: string;
+    title: string;
     ownerId: string;
     createdAt: string;
 }
+
+export type BoardWithData = Board & {
+    columns: (Column & {
+        tasks: Task[];
+    })[];
+}
+
+// This manually lists the properties you expect. It works, but it has a major flaw: it doesn't scale
+// type BoardWithData = {
+//   id: string;
+//   title: string;
+//   columns: (ColumnType & { tasks: Task[] })[];
+// };
