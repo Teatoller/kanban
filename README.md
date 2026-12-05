@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+***
 
-## Getting Started
+# 📋 Kanban Board
 
-First, run the development server:
+A full-stack, interactive Kanban board application built with Next.js, React, TypeScript, PostgreSQL, and Drizzle ORM. 
 
+## ✨ Features
+- **Server Components**: Fetches data directly from the database to the UI with zero client-side fetching waterfalls.
+- **Server Actions**: Handles mutations (adding tasks) safely on the server without needing separate API routes.
+- **Type-Safe Database**: Uses Drizzle ORM for a fully typed database schema and relational queries.
+- **Relational Data**: Properly normalized schema (`users`, `boards`, `columns`, `tasks`) with foreign key constraints.
+- **Modern UI**: Responsive, accessible design using Tailwind CSS.
+
+## 🛠 Tech Stack
+- **Framework**: Next.js (App Router)
+- **Language**: TypeScript
+- **Database**: PostgreSQL
+- **ORM**: Drizzle ORM
+- **Styling**: Tailwind CSS
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+Ensure you have the following installed on your machine:
+- [Node.js](https://nodejs.org/) (v18 or higher)
+- [PostgreSQL](https://www.postgresql.org/) (running locally or via a cloud provider like Supabase/Neon)
+- `npm` or `pnpm`
+
+### 1. Clone the Repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/your-username/kanban.git
+cd kanban
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install Dependencies
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Environment Variables
+Create a `.env` file in the root of your project and add the following variables. Replace the placeholders with your actual PostgreSQL credentials.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# .env
+DATABASE_URL="postgresql://user:password@localhost:5432/kanban_db"
+USER_PASSWORD="dummy-password-for-seeding"
+```
 
-## Learn More
+### 4. Database Setup (Migration & Seeding)
+This project uses Drizzle Kit to push the schema to your database and a custom seed script to populate initial data.
 
-To learn more about Next.js, take a look at the following resources:
+**Step A: Create the tables**
+```bash
+npx drizzle-kit push
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Step B: Seed the database (creates a dummy user, board, and tasks)**
+```bash
+npx tsx db/seed.ts
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 5. Run the Development Server
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+Open [http://localhost:3000](http://localhost:3000) with your browser. You should see the Kanban board populated with data from your database.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🧪 Testing
+*(Note: Automated tests will be added in a future iteration.)*
+Currently, this project relies on TypeScript compilation and Next.js strict mode to catch errors at build time. You can run a production build to verify types:
+```bash
+npm run build
+```
+
+## 📚 Architecture Notes
+- **`app/page.tsx`**: A React Server Component that fetches the initial board state.
+- **`app/components/BoardClient.tsx`**: A Client Component that handles local state (optimistic UI) and user interactions.
+- **`app/actions.ts`**: Next.js Server Actions for database mutations.
+- **`db/schema.ts`**: Drizzle ORM schema definitions and table relations.
+- **`db/seed.ts`**: Idempotent script to reset and populate the database for development.
+
+***
