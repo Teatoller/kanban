@@ -14,6 +14,11 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
 
   };
 
+  const handleMoveTask = (taskId: string, newColumnId: string) => {
+    console.log("Move task", taskId, "to", newColumnId);
+    // TODO: Implement the optimistic update + server action here next.
+  };
+
   const columnsWithTasks = useMemo(() => {
     return board.columns.map((column) => ({
       ...column,
@@ -34,7 +39,8 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
       <main className="flex flex-col flex-1 w-full">
         <div className="flex gap-4 overflow-x-auto p-6">
           {columnsWithTasks.map((column) => (
-            <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} />
+            <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} handleMoveTask={handleMoveTask}
+              allColumns={board.columns} />
           ))}
         </div>
       </main>
