@@ -1,25 +1,25 @@
 "use client"
 
 import Column from "./Column";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BoardWithData, Task } from "../lib/types";
 import { createTaskAction } from "../actions";
 
 export default function BoardClient({ board }: Readonly<{ board: BoardWithData }>) {
   const [tasks, setTasks] = useState<Task[]>(board.columns.flatMap((col) => col.tasks));
-  //   const [tasks, setTasks] = useState<Task[]>(
-  //     board.columns.flatMap((col) => col.tasks)
-  //   );
-   const handleAddTask = async (columnId: string, title: string, taskDescription: string) => {
-    const savedTask = await createTaskAction(columnId,title, taskDescription);
+
+  const handleAddTask = async (columnId: string, title: string, taskDescription: string) => {
+    const savedTask = await createTaskAction(columnId, title, taskDescription);
     setTasks((prevTasks) => [...prevTasks, savedTask]);
-    
+
   };
 
-  const columnsWithTasks = board.columns.map((column) => ({
-    ...column,
-    tasks: tasks.filter((task) => task.columnId === column.id),
-  }));
+  const columnsWithTasks = useMemo(() => {
+    return board.columns.map((column) => ({
+      ...column,
+      tasks: tasks.filter((task) => task.columnId === column.id),
+    }));
+  }, [board.columns, tasks]);
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center">
