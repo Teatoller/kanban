@@ -1,39 +1,25 @@
 "use client"
 
 import Column from "./Column";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BoardWithData, Task } from "../lib/types";
+import { createTaskAction } from "../actions";
 
 export default function BoardClient({ board }: Readonly<{ board: BoardWithData }>) {
   const [tasks, setTasks] = useState<Task[]>(board.columns.flatMap((col) => col.tasks));
-  //   const [tasks, setTasks] = useState<Task[]>(
-  //     board.columns.flatMap((col) => col.tasks)
-  //   );
 
-  const handleAddTask = (columnId: string, title: string, taskDescription: string) => {
-    const newTask: Task = {
-      id: `task-${tasks.length + 1}`,
-      title: title.trim(),
-      description: taskDescription.trim(),
-      columnId,
-      position: tasks.filter((task) => task.columnId === columnId).length + 1,
-      assigneeId: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+  const handleAddTask = async (columnId: string, title: string, taskDescription: string) => {
+    const savedTask = await createTaskAction(columnId, title, taskDescription);
+    setTasks((prevTasks) => [...prevTasks, savedTask]);
 
-    setTasks([...tasks, newTask]);
   };
 
-  // Notice the .filter() inside columnsWithTasks.
-  // Every time tasks changes, React re-renders the page and runs that .filter() for every column. For 6 tasks, it's instant. For 10,000 tasks, it would freeze the browser.
-  // In React, this is the exact scenario where you would wrap columnsWithTasks in useMemo (your old friend from the search snippet) to cache the result.
-  const columnsWithTasks = board.columns.map((column) => ({
-    ...column,
-    // TODO add useMemo here to cache the result of the filter for performance optimization
-    // useMemo(() => tasks.filter((task) => task.columnId === column.id), [tasks, column.id]),           
-    tasks: tasks.filter((task) => task.columnId === column.id),
-  }));
+  const columnsWithTasks = useMemo(() => {
+    return board.columns.map((column) => ({
+      ...column,
+      tasks: tasks.filter((task) => task.columnId === column.id),
+    }));
+  }, [board.columns, tasks]);
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center">
