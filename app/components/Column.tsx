@@ -2,7 +2,19 @@ import TaskCard from "./TaskCard";
 import type { Column as ColumnType, Task } from '../lib/types';
 import AddTaskForm from "./AddTaskForm";
 
-export default function Column({ column, tasks, handleAddTask }: { readonly column: ColumnType; readonly tasks: Task[]; readonly handleAddTask: (columnId: string, taskTitle: string, taskDescription: string) => void }) {
+export default function Column({
+  column,
+  tasks,
+  handleAddTask,
+  handleMoveTask,
+  allColumns
+}: {
+  readonly column: ColumnType;
+  readonly tasks: Task[];
+  readonly handleAddTask: (columnId: string, taskTitle: string, taskDescription: string) => void;
+  readonly handleMoveTask: (taskId: string, newColumnId: string) => void;
+  readonly allColumns: ColumnType[]
+}) {
   return (
     <div className="flex flex-col bg-zinc-100 dark:bg-zinc-800 rounded-md p-4 m-2 w-64">
       <div className="flex justify-between items-center mb-4">
@@ -11,7 +23,8 @@ export default function Column({ column, tasks, handleAddTask }: { readonly colu
       </div>
       <div className="flex flex-col space-y-2">
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} />
+          <TaskCard key={task.id} task={task} columns={allColumns}
+            onMove={handleMoveTask} />
         ))}
       </div>
       <AddTaskForm columnId={column.id} onAdd={handleAddTask} />
