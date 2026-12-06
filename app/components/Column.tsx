@@ -6,7 +6,7 @@ export default function Column({ column, tasks, handleAddTask }: { readonly colu
   return (
     <div className="flex flex-col bg-zinc-100 dark:bg-zinc-800 rounded-md p-4 m-2 w-64">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">{column.name}</h2>
+        <h2 className="text-lg font-semibold">{column.title}</h2>
         <span className="text-sm text-gray-500">{tasks.length}</span>
       </div>
       <div className="flex flex-col space-y-2">
@@ -14,9 +14,6 @@ export default function Column({ column, tasks, handleAddTask }: { readonly colu
           <TaskCard key={task.id} task={task} />
         ))}
       </div>
-      {/* <button onClick={() => {handleAddTask(column.id, "New Task")}} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-        + Add Task
-      </button> */}
       <AddTaskForm columnId={column.id} onAdd={handleAddTask} />
     </div>
   );
