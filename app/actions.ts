@@ -1,6 +1,9 @@
+"use server";
+
 import db from "@/db";
 import { tasks } from "@/db/schema";
 import { sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 
 export async function createTaskAction(columnId: string, title: string, description: string) {
     const [newTask] = await db.insert(tasks).values({
@@ -12,8 +15,10 @@ export async function createTaskAction(columnId: string, title: string, descript
 
     }).returning();
 
+    revalidatePath(`/`);
+
     return {
-        newTask,
+        ...newTask,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
     };
