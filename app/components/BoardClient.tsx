@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
 import Column from "./Column";
 import { useMemo, useState } from "react";
 import { BoardWithData, Task } from "../lib/types";
-import { createTaskAction } from "../actions";
+import { createTaskAction, moveTaskAction } from "../actions";
 
 export default function BoardClient({ board }: Readonly<{ board: BoardWithData }>) {
   const [tasks, setTasks] = useState<Task[]>(board.columns.flatMap((col) => col.tasks));
@@ -14,9 +14,25 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
 
   };
 
-  const handleMoveTask = (taskId: string, newColumnId: string) => {
-    console.log("Move task", taskId, "to", newColumnId);
-    // TODO: Implement the optimistic update + server action here next.
+  const handleMoveTask = async (taskId: string, newColumnId: string) => {
+    const previousTask = tasks.find((t) => t.id === taskId);
+    if (!previousTask || previousTask.columnId === newColumnId) return;
+
+    // Optimistic update: show the move immediately
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, columnId: newColumnId } : t))
+    );
+
+    try {
+      // Replace the optimistic task with what the server actually saved
+      const savedTask = await moveTaskAction(taskId, newColumnId);
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? savedTask : t)));
+    } catch (error) {
+      console.error("Failed to move task:", error);
+      // Roll back to the exact state before the move
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? previousTask : t)));
+      alert("Could not move the task.");
+    }
   };
 
   const columnsWithTasks = useMemo(() => {
