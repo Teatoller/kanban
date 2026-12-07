@@ -16,11 +16,11 @@ export default function TaskCard({
         className="mt-2 text-gray-500 hover:text-gray-800"
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        [⋯ ▾]
+        [Move To: ▾]
       </button>
       {isExpanded && (
         <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded shadow-lg z-10 p-2">
-          <p className="text-xs text-gray-500 mb-1 font-semibold">Move to:</p>
+          {/* <p className="text-xs text-gray-500 mb-1 font-semibold">Move to:</p> */}
           {columns.map((col) => (
             <button
               key={col.id}
