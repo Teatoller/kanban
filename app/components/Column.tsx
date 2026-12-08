@@ -16,7 +16,7 @@ export default function Column({
   readonly allColumns: ColumnType[]
 }) {
   return (
-    <div className="flex flex-col bg-zinc-100 dark:bg-zinc-800 rounded-md p-4 m-2 w-64">
+    <div className="flex flex-col flex-1 min-w-64 bg-zinc-100 dark:bg-zinc-800 rounded-md p-4">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">{column.title}</h2>
         <span className="text-sm text-gray-500">{tasks.length}</span>
