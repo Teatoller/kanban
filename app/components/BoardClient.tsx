@@ -1,4 +1,5 @@
 "use client";
+// app/components/BoardClient.tsx
 
 import Column from "./Column";
 import { useMemo, useState } from "react";
@@ -43,7 +44,7 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
   }, [board.columns, tasks]);
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center">
+    <div className="flex flex-col flex-1 w-full">
       <header className="flex items-center justify-between w-full p-6 bg-zinc-200 dark:bg-zinc-900">
         <h1 className="text-2xl font-bold">My Kanban Board</h1>
         <input
@@ -53,7 +54,7 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
         />
       </header>
       <main className="flex flex-col flex-1 w-full">
-        <div className="flex gap-4 overflow-x-auto p-6">
+        <div className="flex flex-1 gap-4 overflow-x-auto p-6">
           {columnsWithTasks.map((column) => (
             <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} handleMoveTask={handleMoveTask}
               allColumns={board.columns} />
