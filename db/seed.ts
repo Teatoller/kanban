@@ -10,7 +10,7 @@ async function seed() {
   await db.delete(columns);
   await db.delete(boards);
   await db.delete(users);
-  
+
   console.log("Cleared existing data.");
 
   const passwordHash = process.env.USER_PASSWORD;
@@ -33,7 +33,8 @@ async function seed() {
   }).returning();
 
   // 4. Insert columns
-  const [todoCol, inProgressCol, doneCol] = await db.insert(columns).values([
+  const [backlogCol, todoCol, inProgressCol, doneCol] = await db.insert(columns).values([
+    { boardId: dummyBoard.id, title: "Backlog", position: 0 },
     { boardId: dummyBoard.id, title: "To Do", position: 1 },
     { boardId: dummyBoard.id, title: "In Progress", position: 2 },
     { boardId: dummyBoard.id, title: "Done", position: 3 },
@@ -41,7 +42,7 @@ async function seed() {
 
   // 5. Insert tasks
   await db.insert(tasks).values([
-    { columnId: todoCol.id, title: "Task 1", description: "Setup DB", position: 1 },
+    { columnId: backlogCol.id, title: "Task 1", description: "Setup DB", position: 1 },
     { columnId: todoCol.id, title: "Task 2", description: "Build UI", position: 2 },
     { columnId: inProgressCol.id, title: "Task 3", description: "Connect DB", position: 1 },
     { columnId: doneCol.id, title: "Task 4", description: "Deploy", position: 1 },
