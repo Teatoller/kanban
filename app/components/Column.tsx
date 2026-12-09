@@ -7,13 +7,15 @@ export default function Column({
   tasks,
   handleAddTask,
   handleMoveTask,
-  allColumns
+  allColumns,
+  isFirstColumn,
 }: {
   readonly column: ColumnType;
   readonly tasks: Task[];
   readonly handleAddTask: (columnId: string, taskTitle: string, taskDescription: string) => void;
   readonly handleMoveTask: (taskId: string, newColumnId: string) => void;
   readonly allColumns: ColumnType[]
+  readonly isFirstColumn: boolean;
 }) {
   return (
     <div className="flex flex-col flex-1 min-w-64 bg-zinc-100 dark:bg-zinc-800 rounded-md p-4">
@@ -27,7 +29,9 @@ export default function Column({
             onMove={handleMoveTask} />
         ))}
       </div>
-      <AddTaskForm columnId={column.id} onAdd={handleAddTask} />
+      {isFirstColumn && (
+        <AddTaskForm columnId={column.id} onAdd={handleAddTask} />
+      )}
     </div>
   );
 }

@@ -62,7 +62,7 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
 
       return matchesTitle || matchesDescription;
     });
-    
+
     return board.columns.map((column) => ({
       ...column,
       tasks: filteredTasks.filter((task) => task.columnId === column.id),
@@ -83,9 +83,9 @@ export default function BoardClient({ board }: Readonly<{ board: BoardWithData }
       </header>
       <main className="flex flex-col flex-1 w-full">
         <div className="flex flex-1 gap-4 overflow-x-auto p-6">
-          {columnsWithTasks.map((column) => (
+          {columnsWithTasks.map((column, index) => (
             <Column key={column.id} column={column} tasks={column.tasks} handleAddTask={handleAddTask} handleMoveTask={handleMoveTask}
-              allColumns={board.columns} />
+              allColumns={board.columns} isFirstColumn={index === 0} />
           ))}
         </div>
       </main>
