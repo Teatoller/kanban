@@ -1,17 +1,7 @@
-import { Suspense } from "react";
 import db from "../db";
 import BoardClient from "./components/BoardClient";
 
-export default function Home() {
-  // No await here, so the page shell can prerender
-  return (
-    <Suspense fallback={<div>Loading board...</div>}>
-      <Board />
-    </Suspense>
-  );
-}
-
-async function Board() {
+export default async function Home() {
   const board = await db.query.boards.findFirst({
     where: {
       title: "My Kanban Board",
